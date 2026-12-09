@@ -20,6 +20,10 @@ def parse_args():
     parser.add_argument("--out-dir", required=True, help="Directory for checkpoints")
     parser.add_argument("--run-name", default=None, help="W&B run name")
     parser.add_argument("--data-dir", default=None, help="Optional override for data.data_dir")
+    parser.add_argument("--batch-size", type=int, default=None, help="Optional override for train.batch_size")
+    parser.add_argument(
+        "--grad-accum-steps", type=int, default=None, help="Optional override for train.grad_accum_steps"
+    )
     parser.add_argument("--resume", action="store_true", help="Resume from ckpt_latest.pt")
     parser.add_argument("--no-wandb", action="store_true", help="Disable W&B logging")
     return parser.parse_args()
@@ -66,6 +70,10 @@ def main():
     cfg = load_config(args.config)
     if args.data_dir is not None:
         cfg.data.data_dir = args.data_dir
+    if args.batch_size is not None:
+        cfg.train.batch_size = args.batch_size
+    if args.grad_accum_steps is not None:
+        cfg.train.grad_accum_steps = args.grad_accum_steps
 
     model_cfg, data_cfg, train_cfg = cfg.model, cfg.data, cfg.train
     assert data_cfg.seq_len <= model_cfg.max_seq_len, (
@@ -196,7 +204,7 @@ def main():
                 "step": step,
                 "best_val_loss": best_val_loss,
                 "config": cfg.to_dict(),
-                "wandb_id": wandb.run.id if (wandb.run and not args.no_wandb) else None,
+                "wandb_id": wandb.run.id if (wandb.run and not args.no_wandb) else wandb_id,
             }
             save_checkpoint(checkpoint, ckpt_latest)
             if is_best:

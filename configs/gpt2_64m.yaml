@@ -1,0 +1,25 @@
+model:
+  arch: gpt2
+  vocab_size: 50304
+  max_seq_len: 512
+  n_embd: 512
+  n_head: 8
+  n_layer: 12
+
+data:
+  data_dir: data
+  seq_len: 512
+  datasets:
+    fineweb_edu: 0.70
+    cosmopedia_v2: 0.30
+
+train:
+  max_steps: 12000
+  batch_size: 32
+  grad_accum_steps: 8
+  lr: 6.0e-4
+  warmup_steps: 400
+  eval_interval: 500
+  eval_iters: 25
+  log_interval: 50
+  seed: 1337

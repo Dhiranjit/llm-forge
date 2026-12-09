@@ -1,5 +1,6 @@
 import argparse
 import math
+import os
 import random
 import time
 from pathlib import Path
@@ -39,6 +40,12 @@ def get_lr(step: int, cfg: TrainConfig) -> float:
     progress = min(1.0, (step - cfg.warmup_steps) / decay_steps)
     coeff = 0.5 * (1.0 + math.cos(math.pi * progress))
     return min_lr + coeff * (cfg.lr - min_lr)
+
+def save_checkpoint(checkpoint: dict, path: Path):
+    tmp = path.with_suffix(".pt.tmp")
+    torch.save(checkpoint, tmp)
+    os.replace(tmp, path)
+
 
 @torch.inference_mode()
 def evaluate(model, val_loader: DataLoader, eval_iters: int, device: str) -> float:
@@ -191,9 +198,9 @@ def main():
                 "config": cfg.to_dict(),
                 "wandb_id": wandb.run.id if (wandb.run and not args.no_wandb) else None,
             }
-            torch.save(checkpoint, ckpt_latest)
+            save_checkpoint(checkpoint, ckpt_latest)
             if is_best:
-                torch.save(checkpoint, ckpt_best)
+                save_checkpoint(checkpoint, ckpt_best)
                 print(f"New best checkpoint saved (val_loss {best_val_loss:.4f})")
 
     wandb.finish()

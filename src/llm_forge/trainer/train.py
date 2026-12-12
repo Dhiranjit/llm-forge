@@ -28,6 +28,7 @@ def parse_args():
     parser.add_argument("--no-wandb", action="store_true", help="Disable W&B logging")
     return parser.parse_args()
 
+
 def set_seed(seed: int):
     random.seed(seed)
     np.random.seed(seed)
@@ -63,6 +64,7 @@ def evaluate(model, val_loader: DataLoader, eval_iters: int, device: str) -> flo
         losses[k] = loss.item()
     model.train()
     return losses.mean().item()
+
 
 def main():
     args = parse_args()
@@ -132,7 +134,6 @@ def main():
         best_val_loss = ckpt["best_val_loss"]
         wandb_id = ckpt.get("wandb_id")
         print(f"Resumed from {ckpt_latest} at step {start_step}")
-
 
     wandb.init(
         project="llm-forge",

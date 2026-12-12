@@ -4,6 +4,6 @@ __pycache__/
 wandb/
 checkpoints/
 .venv/
-
+models/
 AGENTS.md
 DESIGN.md
